@@ -6,8 +6,9 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, cast
 
-import orjson
 from lib_layered_config import OVERRIDE_LAYER, Config
+
+from fake_winreg.adapters import json_codec
 
 if TYPE_CHECKING:
     from lib_layered_config.domain.config import SourceInfo
@@ -91,8 +92,10 @@ def parse_override(raw: str) -> ConfigOverride:
 def coerce_value(raw: str) -> CoercedValue:
     """Coerce a raw string value using JSON parsing with string fallback.
 
-    Attempts ``orjson.loads`` first (handling booleans, numbers, null, arrays,
-    objects). Falls back to the raw string if JSON parsing fails.
+    Attempts :func:`fake_winreg.adapters.json_codec.loads` first (handling booleans,
+    numbers, null, arrays, objects). Falls back to the raw string if JSON parsing fails,
+    which keeps ``NaN``, ``Infinity`` and ``1e400`` as text; an integer beyond 64 bits
+    becomes a float.
 
     Args:
         raw: Raw value string from CLI.
@@ -119,8 +122,8 @@ def coerce_value(raw: str) -> CoercedValue:
     if raw == "":
         return ""
     try:
-        return orjson.loads(raw)
-    except (orjson.JSONDecodeError, ValueError):
+        return cast("CoercedValue", json_codec.loads(raw))
+    except ValueError:
         return raw
 
 

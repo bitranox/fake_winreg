@@ -217,7 +217,7 @@ def test_parse_override_unicode_value() -> None:
 
 @pytest.mark.os_agnostic
 def test_parse_override_value_with_newline_json() -> None:
-    """JSON string with escaped newline is parsed by orjson as a real newline."""
+    """JSON string with escaped newline is parsed as a real newline."""
     result = parse_override('s.key="line1\\nline2"')
 
     assert result.value == "line1\nline2"

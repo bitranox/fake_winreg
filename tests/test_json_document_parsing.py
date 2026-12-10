@@ -12,9 +12,9 @@ import binascii
 import json
 from typing import TYPE_CHECKING
 
-import orjson
 import pytest
 
+from fake_winreg.adapters import json_codec
 from fake_winreg.adapters.persistence.json_backend import JsonBackend
 from fake_winreg.adapters.persistence.json_io import import_json
 from fake_winreg.domain import api
@@ -45,7 +45,7 @@ def _only_value(registry: FakeRegistry) -> tuple[object, int, object]:
 
 def _imported_hklm(tmp_path: Path, document: object) -> FakeRegistryKey:
     path = tmp_path / "doc.json"
-    path.write_bytes(orjson.dumps(document))
+    path.write_bytes(json_codec.dumps(document))
     backend = InMemoryBackend()
     api.use_backend(backend)
     import_json(path)
@@ -81,7 +81,7 @@ def test_dict_to_registry_skips_unknown_hive_names_and_non_object_hives() -> Non
 @pytest.mark.parametrize("document", [[], None, "text", 3])
 def test_json_backend_with_a_non_object_document_raises_attribute_error(tmp_path: Path, document: object) -> None:
     path = tmp_path / "reg.json"
-    path.write_bytes(orjson.dumps(document))
+    path.write_bytes(json_codec.dumps(document))
     with pytest.raises(AttributeError):
         JsonBackend(path)
 

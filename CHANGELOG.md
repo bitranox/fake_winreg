@@ -6,6 +6,17 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Changed
+
+- Dropped the `orjson` dependency (its 3.13.0 release has open advisories with no fixed version).
+  JSON is now written and read by a small stdlib codec, `fake_winreg.adapters.json_codec`, that
+  keeps orjson's output byte for byte: snapshot files from `JsonBackend.save` and `export_json`
+  (two-space indent, UTF-8 text), the SQLite value column (compact JSON), and the same refusals,
+  still as `TypeError` (an integer outside the 64-bit range, text with a lone surrogate). Snapshot
+  files, the SQLite value column and `--set` values are read with orjson's rules too: a byte order
+  mark, invalid UTF-8, `NaN` / `Infinity` and `1e400` are refused, an integer past 64 bits becomes
+  a float. Only the wording of a read refusal differs; it is still a `json.JSONDecodeError`.
+
 ## [1.11.0] - 2026-11-24
 
 ### Added

@@ -13,7 +13,6 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "lib_layered_config>=9.0.3",
     "pydantic>=2.14.3",
-    "orjson>=3.13.0",
 ]
 license = { text = "MIT" }
 authors = [{ name = "bitranox", email = "bitranox@gmail.com" }]

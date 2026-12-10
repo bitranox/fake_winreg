@@ -10,8 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import orjson
-
+from fake_winreg.adapters import json_codec
 from fake_winreg.domain.memory_backend import InMemoryBackend
 from fake_winreg.domain.registry import FakeRegistry, FakeRegistryKey, FakeRegistryValue
 from fake_winreg.domain.serialization import dict_to_registry, registry_to_dict
@@ -49,7 +48,7 @@ class JsonBackend:
         raw = self._path.read_bytes()
         if not raw:
             return FakeRegistry()
-        data = orjson.loads(raw)
+        data = json_codec.loads(raw)
         return dict_to_registry(data)
 
     # ------------------------------------------------------------------
@@ -118,7 +117,7 @@ class JsonBackend:
         >>> assert os.path.exists(p)
         """
         data = registry_to_dict(self._inner.registry)
-        raw = orjson.dumps(data, option=orjson.OPT_INDENT_2)
+        raw = json_codec.dumps(data, indent=True)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.write_bytes(raw)
 

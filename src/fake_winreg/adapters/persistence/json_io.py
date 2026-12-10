@@ -10,8 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import orjson
-
+from fake_winreg.adapters import json_codec
 from fake_winreg.domain.api import get_backend
 from fake_winreg.domain.constants import hive_name_hashed_by_int
 from fake_winreg.domain.serialization import (
@@ -38,12 +37,12 @@ def import_json(path: str | Path) -> None:
     SQLite, etc.).  Document timestamps are not imported: the backend stamps
     what it writes.
 
-    >>> import tempfile, os, orjson as _oj
+    >>> import tempfile, os
     >>> p = os.path.join(tempfile.mkdtemp(), "import_test.json")
-    >>> _ = open(p, "wb").write(_oj.dumps({"hives": {}}))
+    >>> _ = open(p, "wb").write(b'{"hives": {}}')
     >>> import_json(p)
     """
-    hives = parse_registry_document(orjson.loads(Path(path).read_bytes()))
+    hives = parse_registry_document(json_codec.loads(Path(path).read_bytes()))
     backend = get_backend()
     for hive in hives:
         _import_key(backend, backend.get_hive(hive.hive), hive.key)
@@ -79,7 +78,7 @@ def export_json(path: str | Path) -> None:
             continue
         hives[hive_name] = _export_key_recursive(backend, hive_key)
 
-    raw = orjson.dumps(SnapshotDict(hives=hives), option=orjson.OPT_INDENT_2)
+    raw = json_codec.dumps(SnapshotDict(hives=hives), indent=True)
     file_path = Path(path)
     file_path.parent.mkdir(parents=True, exist_ok=True)
     file_path.write_bytes(raw)

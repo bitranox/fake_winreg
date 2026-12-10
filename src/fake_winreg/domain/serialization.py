@@ -3,7 +3,7 @@
 No I/O - just data transformation. Used by the JSON import/export adapters,
 ``JsonBackend`` and ``SaveKey``/``LoadKey``.
 
-A JSON registry document is decoded by the caller (orjson or json) and parsed
+A JSON registry document is decoded by the caller (the adapters' JSON codec) and parsed
 here exactly once into frozen records (:class:`KeyRecord`, :class:`ValueRecord`,
 ...).  Every reader then walks the records instead of re-checking raw dicts.
 The parser is deliberately lenient, because documents written by older

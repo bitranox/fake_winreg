@@ -12,8 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-import orjson
-
+from fake_winreg.adapters import json_codec
 from fake_winreg.domain.constants import hive_name_hashed_by_int
 from fake_winreg.domain.registry import (
     FakeRegistryKey,
@@ -76,11 +75,11 @@ def _encode_value(value: RegData) -> str | None:
     """
     if value is None:
         return None
-    # orjson would also store a float or a dict; refuse what is not registry data.
+    # The codec would also store a float or a dict; refuse what is not registry data.
     if not isinstance(value, (bytes, str, int, list)):  # pyright: ignore[reportUnnecessaryIsInstance]
         msg = f"Unsupported value type: {type(value)}"
         raise TypeError(msg)
-    return orjson.dumps(encode_value(value)).decode()
+    return json_codec.dumps(encode_value(value)).decode()
 
 
 def _decode_value(raw: str | None) -> RegData:
@@ -93,7 +92,7 @@ def _decode_value(raw: str | None) -> RegData:
     """
     if raw is None:
         return None
-    return decode_value(orjson.loads(raw))
+    return decode_value(json_codec.loads(raw))
 
 
 def _hive_name_from_path(full_path: str) -> str:

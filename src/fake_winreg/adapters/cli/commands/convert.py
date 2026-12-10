@@ -56,7 +56,7 @@ def cli_convert(args: tuple[str, ...]) -> None:
     target_path = Path(target)
 
     # Deferred: persistence.convert pulls in sqlite_backend/json_io/reg_io (and their
-    # orjson/sqlite3 deps) - keep them out of `--help` and every other subcommand's path.
+    # sqlite3 deps) - keep them out of `--help` and every other subcommand's path.
     from fake_winreg.adapters.persistence.convert import convert_registry  # noqa: PLC0415
 
     with lib_log_rich.runtime.bind(job_id="cli-convert", extra={"command": "convert"}):

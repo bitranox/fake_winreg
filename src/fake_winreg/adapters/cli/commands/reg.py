@@ -143,7 +143,7 @@ def _parse_key_path(key_path: str) -> _KeyPath:
 @contextmanager
 def _open_backend(db_path: Path) -> Generator[SqliteBackend]:
     """Open the SQLite registry at ``db_path`` for a ``with`` block and close it afterwards."""
-    # Deferred: sqlite_backend pulls in orjson/sqlite3 - keep it out of `--help` and
+    # Deferred: sqlite_backend pulls in sqlite3 - keep it out of `--help` and
     # every other subcommand's path; only db-backed reg subcommands need it.
     from fake_winreg.adapters.persistence.sqlite_backend import SqliteBackend  # noqa: PLC0415
 

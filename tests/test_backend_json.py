@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
-import orjson
 import pytest
 
+from fake_winreg.adapters import json_codec
 from fake_winreg.adapters.persistence.json_backend import JsonBackend
 from fake_winreg.adapters.persistence.json_io import export_json, import_json
 from fake_winreg.domain.api import get_backend, use_backend
@@ -45,7 +46,7 @@ class TestJsonBackendLoad:
         registry = get_minimal_windows_testregistry()
         data = registry_to_dict(registry)
         json_path = tmp_path / "populated.json"
-        json_path.write_bytes(orjson.dumps(data))
+        json_path.write_bytes(json_codec.dumps(data))
 
         backend = JsonBackend(json_path)
         hive = backend.get_hive(HKEY_LOCAL_MACHINE)
@@ -56,7 +57,7 @@ class TestJsonBackendLoad:
         registry = get_minimal_windows_testregistry()
         data = registry_to_dict(registry)
         json_path = tmp_path / "full.json"
-        json_path.write_bytes(orjson.dumps(data))
+        json_path.write_bytes(json_codec.dumps(data))
 
         backend = JsonBackend(json_path)
         hive = backend.get_hive(HKEY_LOCAL_MACHINE)
@@ -75,7 +76,7 @@ class TestJsonBackendSave:
         backend = JsonBackend(json_path)
         backend.save()
         assert json_path.exists()
-        data = orjson.loads(json_path.read_bytes())
+        data = json.loads(json_path.read_bytes())
         assert "hives" in data
 
     def test_modify_and_save_persists_changes(self, tmp_path: Path) -> None:
@@ -171,7 +172,7 @@ class TestJsonImportExport:
     def test_export_creates_valid_json(self, tmp_path: Path) -> None:
         json_path = tmp_path / "export.json"
         export_json(json_path)
-        data = orjson.loads(json_path.read_bytes())
+        data = json.loads(json_path.read_bytes())
         assert "hives" in data
 
     def test_export_import_roundtrip(self, tmp_path: Path) -> None:
@@ -197,7 +198,7 @@ class TestJsonImportExport:
         registry = get_minimal_windows_testregistry()
         data = registry_to_dict(registry)
         json_path = tmp_path / "testregistry.json"
-        json_path.write_bytes(orjson.dumps(data))
+        json_path.write_bytes(json_codec.dumps(data))
 
         use_backend(InMemoryBackend())  # type: ignore[arg-type]
         import_json(json_path)
@@ -241,7 +242,7 @@ class TestJsonImportExport:
 
     def test_import_empty_hives(self, tmp_path: Path) -> None:
         json_path = tmp_path / "empty_hives.json"
-        json_path.write_bytes(orjson.dumps({"hives": {}}))
+        json_path.write_bytes(json_codec.dumps({"hives": {}}))
         import_json(json_path)
         backend = get_backend()
         hive = backend.get_hive(HKEY_LOCAL_MACHINE)
