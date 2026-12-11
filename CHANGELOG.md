@@ -6,6 +6,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-11
+
 ### Changed
 
 - Dropped the `orjson` dependency (its 3.13.0 release has open advisories with no fixed version).
@@ -16,6 +18,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   files, the SQLite value column and `--set` values are read with orjson's rules too: a byte order
   mark, invalid UTF-8, `NaN` / `Infinity` and `1e400` are refused, an integer past 64 bits becomes
   a float. Only the wording of a read refusal differs; it is still a `json.JSONDecodeError`.
+- Raised the minimum versions of `lib_layered_config` to 9.0.4 and `pydantic` to 2.14.4.
 
 ## [1.11.0] - 2026-11-24
 
