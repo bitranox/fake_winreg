@@ -13,6 +13,7 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "lib_layered_config>=9.0.4",
     "pydantic>=2.14.4",
+    "orjson>=3.13.0",
 ]
 license = { text = "MIT" }
 authors = [{ name = "bitranox", email = "bitranox@gmail.com" }]
@@ -318,6 +319,10 @@ ignore-vulns = [
   "CVE-2026-34521",    # aiohttp 3.13.3 — permissive multipart content-type parsing, fix in 3.13.4
   "CVE-2026-34514",    # aiohttp 3.13.3 — bad chunk-ext handling in chunked encoding, fix in 3.13.4
   "CVE-2026-22815",    # aiohttp 3.13.3 — uncapped memory from header/trailer handling, fix in 3.13.4
+  "PYSEC-2026-4403",  # orjson 3.13.0: no fixed release yet, accepted until one ships
+  "PYSEC-2026-4404",  # orjson 3.13.0: no fixed release yet, accepted until one ships
+  "PYSEC-2026-4405",  # orjson 3.13.0: no fixed release yet, accepted until one ships
+  "PYSEC-2026-4406",  # orjson 3.13.0: no fixed release yet, accepted until one ships
 ]
 
 [tool.bashate]
@@ -327,4 +332,4 @@ ignores = ["E003"]
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {lib-cli-exit-tools = false, lib-layered-config = false, lib-log-rich = false, fake-winreg = false}
+exclude-newer-package = {lib-cli-exit-tools = false, lib-layered-config = false, lib-log-rich = false, fake-winreg = false, orjson = false}

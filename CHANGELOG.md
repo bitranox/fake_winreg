@@ -6,6 +6,13 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Changed
+
+- Brought back the `orjson` dependency and removed the stdlib JSON codec 1.12.0 added. The orjson
+  3.13.0 advisories (PYSEC-2026-4403 to 4406) are listed in `[tool.pip-audit] ignore-vulns` until a
+  fixed orjson ships, and `orjson` is exempt from the dependency cooldown so the fix is picked up at
+  once.
+
 ## [1.12.0] - 2026-12-11
 
 ### Changed
