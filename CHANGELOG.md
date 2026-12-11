@@ -6,6 +6,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-11
+
 ### Changed
 
 - Brought back the `orjson` dependency and removed the stdlib JSON codec 1.12.0 added. The orjson
