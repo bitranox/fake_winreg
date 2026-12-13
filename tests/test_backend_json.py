@@ -76,6 +76,7 @@ class TestJsonBackendSave:
         backend.save()
         assert json_path.exists()
         data = json_text.loads(json_path.read_bytes())
+        assert isinstance(data, dict)
         assert "hives" in data
 
     def test_modify_and_save_persists_changes(self, tmp_path: Path) -> None:
@@ -172,6 +173,7 @@ class TestJsonImportExport:
         json_path = tmp_path / "export.json"
         export_json(json_path)
         data = json_text.loads(json_path.read_bytes())
+        assert isinstance(data, dict)
         assert "hives" in data
 
     def test_export_import_roundtrip(self, tmp_path: Path) -> None:

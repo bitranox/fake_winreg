@@ -17,6 +17,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   (PYSEC-2026-4403 to 4406). The files keep their layout (two-space indent). A registry nested
   deeper than pydantic-core's own limits (about 200 levels to read; 98 to write on Windows, 254 on
   Linux) is read or written with the standard library instead, in the same layout.
+- Runtime floors raised: `lib_layered_config>=9.1.0` and `lib_log_rich>=8.3.1`, the releases
+  that dropped orjson too.
 
 ## [1.13.0] - 2026-12-11
 
