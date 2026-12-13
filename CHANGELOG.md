@@ -6,6 +6,18 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-13
+
+### Changed
+
+- JSON is read and written with pydantic-core (through the existing `pydantic` dependency) on
+  every interpreter, free-threaded 3.14t and 3.15t included: `--set` values, JSON registry files
+  (import, export, `JsonBackend`) and the values the SQLite backend stores. orjson is no longer a
+  dependency: it ships no free-threaded build and carries four unpatched advisories
+  (PYSEC-2026-4403 to 4406). The files keep their layout (two-space indent). A registry nested
+  deeper than pydantic-core's own limits (about 200 levels to read; 98 to write on Windows, 254 on
+  Linux) is read or written with the standard library instead, in the same layout.
+
 ## [1.13.0] - 2026-12-11
 
 ### Changed
