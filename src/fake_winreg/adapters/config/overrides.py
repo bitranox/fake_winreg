@@ -127,7 +127,10 @@ def json_loads(raw: str) -> object:
         ...
         ValueError: non-finite number
     """
-    value = pydantic_core.from_json(raw, allow_inf_nan=False)
+    # Encoded first: a lone surrogate (an argv byte that is not UTF-8, decoded with
+    # surrogateescape) then raises UnicodeEncodeError, a ValueError, where pydantic-core
+    # given the str raises TypeError.
+    value = pydantic_core.from_json(raw.encode("utf-8"), allow_inf_nan=False)
     _refuse_overflow(value)
     return value
 

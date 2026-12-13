@@ -19,6 +19,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   Linux) is read or written with the standard library instead, in the same layout.
 - Runtime floors raised: `lib_layered_config>=9.1.0` and `lib_log_rich>=8.3.1`, the releases
   that dropped orjson too.
+- A `--set` value holding a byte that is not valid UTF-8 (on POSIX it reaches Python as a lone
+  surrogate) is kept as the text given, as with orjson; pydantic-core alone raised `TypeError` for
+  it and the command failed.
 
 ## [1.13.0] - 2026-12-11
 
