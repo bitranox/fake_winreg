@@ -10,10 +10,10 @@ from __future__ import annotations
 import os
 import sys
 import threading
-import time
 from typing import TYPE_CHECKING, TypeAlias
 
 import pytest
+from growth import cost_growth_per_item
 
 from fake_winreg.adapters.persistence.sqlite_backend import SqliteBackend
 from fake_winreg.domain import api
@@ -252,26 +252,23 @@ def test_replacing_a_child_keeps_its_position_and_shows_the_new_child() -> None:
     assert _names(children) == ["a", "b", "c", "d"]
 
 
-def _best_overwrite_walk_seconds(count: int) -> float:
+def _overwrite_walk(count: int) -> Callable[[], None]:
     children: ChildMap[FakeRegistryValue] = ChildMap()
     for index in range(count):
         children[f"v{index:06d}"] = FakeRegistryValue()
-    best = float("inf")
-    for _ in range(3):
-        start = time.perf_counter()
+
+    def walk() -> None:
         for index in range(count):
             children[children.name_at(index)] = FakeRegistryValue()
-        best = min(best, time.perf_counter() - start)
-    return best
+
+    return walk
 
 
 @pytest.mark.os_agnostic
 def test_an_enumerate_and_overwrite_walk_grows_linearly() -> None:
-    _best_overwrite_walk_seconds(50)
-    small = _best_overwrite_walk_seconds(1000)
-    large = _best_overwrite_walk_seconds(8000)
-    # Linear is ~8x; dropping the snapshot on every overwrite measured ~62x.
-    assert large / small < 20, f"1000 -> {small:.4f}s, 8000 -> {large:.4f}s ({large / small:.1f}x)"
+    growth = cost_growth_per_item(_overwrite_walk, small=1000, large=16000)
+    # Linear is ~1x per child; dropping the snapshot on every overwrite measured 11x to 14x.
+    assert growth < 5, f"a step of the walk over 16000 children cost {growth:.1f}x a step over 1000"
 
 
 def _memory_backend(_tmp_path: Path) -> RegistryBackend:

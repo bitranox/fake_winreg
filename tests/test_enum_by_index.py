@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
-import time
 from typing import TYPE_CHECKING
 
 import pytest
+from growth import cost_growth_per_item
 
 from fake_winreg.adapters.persistence.json_backend import JsonBackend
 from fake_winreg.domain import api
@@ -175,28 +175,24 @@ def test_json_backend_enumerates_by_index_and_sees_deletes(tmp_path: Path) -> No
         backend.value_at(root.handle, 2)
 
 
-def _best_walk_seconds(count: int) -> float:
-    api.use_backend(InMemoryBackend())
-    root = api.CreateKey(HKEY_CURRENT_USER, "Big")
+def _walk_by_index(count: int) -> Callable[[], None]:
+    root = api.CreateKey(HKEY_CURRENT_USER, f"Big{count}")
     key = root.handle
     for i in range(count):
         set_fake_reg_key(key, f"k{i:06d}")
         set_fake_reg_value(key, sub_key="", value_name=f"v{i:06d}", value="x")
-    best = float("inf")
-    for _ in range(5):
-        start = time.perf_counter()
+
+    def walk() -> None:
         for i in range(count):
             api.EnumKey(root, i)
             api.EnumValue(root, i)
-        best = min(best, time.perf_counter() - start)
-    return best
+
+    return walk
 
 
 @pytest.mark.os_agnostic
 def test_a_full_walk_by_index_grows_linearly() -> None:
-    # Warm the code path first so the small run does not pay one-off costs.
-    _best_walk_seconds(50)
-    small = _best_walk_seconds(2000)
-    large = _best_walk_seconds(16000)
-    # Linear is ~8x; rebuilding the name and value lists per call measured ~90x at 1000 -> 8000.
-    assert large / small < 20, f"2000 -> {small:.4f}s, 16000 -> {large:.4f}s ({large / small:.1f}x)"
+    api.use_backend(InMemoryBackend())
+    growth = cost_growth_per_item(_walk_by_index, small=1000, large=16000)
+    # Linear is ~1x per child; rebuilding the name and value lists per call measured 11x and more.
+    assert growth < 5, f"a step of the walk over 16000 children cost {growth:.1f}x a step over 1000"
