@@ -6,6 +6,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Changed
+
+- Runtime floor raised: `lib_layered_config>=9.2.0`.
+
 ## [1.13.1] - 2026-12-13
 
 ### Changed
